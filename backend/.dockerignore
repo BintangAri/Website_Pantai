@@ -1,0 +1,17 @@
+# Jangan kirim virtualenv lokal & cache ke cloud build
+tfenv/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jangan kirim file rahasia/env lokal
+.env
+.env.*
+!.env.example
+
+# File editor & OS
+.DS_Store
+Thumbs.db
+.git/

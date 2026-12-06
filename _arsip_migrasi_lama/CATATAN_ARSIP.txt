@@ -1,0 +1,21 @@
+DAFTAR FILE ARSIP MIGRASI (STREAMLIT -> NEXT.JS + FASTAPI)
+===========================================================
+Folder ini berisi file-file lama yang tidak lagi dipakai oleh aplikasi baru
+(Next.js di folder `frontend/` + FastAPI di folder `backend/`).
+Silakan tinjau terlebih dahulu sebelum menghapus folder ini.
+
+1. packages.txt
+   - Konfigurasi dependensi apt khusus Streamlit Cloud (`libpq-dev`).
+2. .python-version
+   - Pin versi Python (`3.9.18`) untuk deployment Streamlit Cloud lama.
+3. README_streamlit_lama.md
+   - Salinan backup dari README lama sebelum diperbarui ke arsitektur Next.js + FastAPI.
+4. gapurakiri.png & gapurakanan.png
+   - Aset animasi gerbang login khusus halaman Streamlit lama.
+5. family.png, snorkeling.png, surfing.png
+   - File asli di root (isi sebenarnya JPEG). Sudah disalin & dirapikan ke
+     `frontend/public/images/{family,snorkeling,surfing}.jpg` untuk dipakai oleh Next.js.
+6. __pycache__/
+   - Cache bytecode Python sisa menjalankan `api.py` lama dari root.
+7. frontend_boilerplate_public/ (file.svg, globe.svg, next.svg, vercel.svg, window.svg)
+   - Aset SVG bawaan template `create-next-app` yang tidak digunakan di halaman mana pun.
