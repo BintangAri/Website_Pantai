@@ -17,6 +17,9 @@ frontend/node_modules/
 frontend/.next/
 frontend/out/
 
+# Legacy archive folder (lokal saja, tidak ikut di-push ke GitHub)
+_arsip_migrasi_lama/
+
 # OS & Editor
 .DS_Store
 Thumbs.db

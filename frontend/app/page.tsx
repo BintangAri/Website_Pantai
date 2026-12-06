@@ -9,7 +9,7 @@ const WORKFLOW_STEPS = [
   {
     number: "01",
     title: "Unggah Foto Pantai",
-    desc: "Pilih atau seret foto pesisir berformat JPG, PNG, atau WEBP hingga 5 MB, atau uji langsung dengan foto sampel Bali.",
+    desc: "Pilih atau seret foto pesisir berformat JPG, PNG, atau WEBP hingga 4 MB, atau uji langsung dengan foto sampel Bali.",
   },
   {
     number: "02",

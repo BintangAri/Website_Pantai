@@ -2,12 +2,15 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
 
-function resolveApiOrigin(): string {
-  const raw = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+function resolveApiOrigin(): string | null {
+  const raw = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (!raw || raw.startsWith("/")) {
+    return null;
+  }
   try {
     return new URL(raw).origin;
   } catch {
-    return "http://localhost:8000";
+    return null;
   }
 }
 
@@ -16,7 +19,7 @@ const apiOrigin = resolveApiOrigin();
 const connectSources = Array.from(
   new Set([
     "'self'",
-    apiOrigin,
+    ...(apiOrigin ? [apiOrigin] : []),
     ...(isDev ? ["http://localhost:8000", "http://127.0.0.1:8000", "ws://localhost:3000"] : []),
   ])
 ).join(" ");

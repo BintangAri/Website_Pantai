@@ -14,7 +14,7 @@ os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 
 import numpy as np
 import tensorflow as tf
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -31,8 +31,8 @@ MODEL_PATH = Path(
     os.getenv("MODEL_PATH", str(BASE_DIR / "modeljadi_1_lr0.0001_drop0.3_tf"))
 )
 
-# Batas keamanan upload & gambar
-MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
+# Batas keamanan upload & gambar (4 MB agar aman di bawah batas body 4,5 MB Vercel Functions)
+MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024  # 4 MB
 MAX_REQUEST_BODY_BYTES = MAX_FILE_SIZE_BYTES + (256 * 1024)  # +256 KB overhead multipart
 MAX_IMAGE_DIMENSION = 6000  # maks lebar/tinggi piksel
 Image.MAX_IMAGE_PIXELS = 25_000_000  # maks 25 megapiksel untuk cegah lonjakan RAM
@@ -302,7 +302,7 @@ async def security_and_size_middleware(request: Request, call_next):
             if int(content_length) > MAX_REQUEST_BODY_BYTES:
                 return JSONResponse(
                     status_code=413,
-                    content={"detail": "Ukuran request melebihi batas maksimal 5MB."},
+                    content={"detail": "Ukuran request melebihi batas maksimal 4MB."},
                 )
         except ValueError:
             return JSONResponse(
@@ -314,7 +314,7 @@ async def security_and_size_middleware(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
-    if request.url.path in {"/predict", "/health"}:
+    if request.url.path in {"/predict", "/health", "/api/predict", "/api/health"}:
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -397,7 +397,10 @@ def _preprocess_image(contents: bytes) -> np.ndarray:
     return np.expand_dims(img_array, axis=0)
 
 
-@app.get("/health")
+router = APIRouter()
+
+
+@router.get("/health")
 def health_check() -> dict[str, Any]:
     model_loaded = getattr(app.state, "model", None) is not None
     return {
@@ -409,12 +412,12 @@ def health_check() -> dict[str, Any]:
     }
 
 
-@app.get("/categories")
+@router.get("/categories")
 def get_categories() -> dict[str, Any]:
     return {"categories": BEACH_CATEGORIES}
 
 
-@app.post("/predict")
+@router.post("/predict")
 def predict(request: Request, file: UploadFile = File(...)) -> dict[str, Any]:
     """
     Endpoint synchronous (def) agar FastAPI otomatis menjalankannya di threadpool
@@ -444,7 +447,7 @@ def predict(request: Request, file: UploadFile = File(...)) -> dict[str, Any]:
     if len(contents) > MAX_FILE_SIZE_BYTES:
         raise HTTPException(
             status_code=413,
-            detail="Ukuran gambar melebihi batas maksimal 5MB.",
+            detail="Ukuran gambar melebihi batas maksimal 4MB.",
         )
 
     img_batch = _preprocess_image(contents)
@@ -509,3 +512,8 @@ def predict(request: Request, file: UploadFile = File(...)) -> dict[str, Any]:
         },
         "recommendations": matched_category["recommendations"],
     }
+
+
+# Daftarkan router pada root ("") untuk lokal & "/api" untuk Vercel Services
+app.include_router(router)
+app.include_router(router, prefix="/api")

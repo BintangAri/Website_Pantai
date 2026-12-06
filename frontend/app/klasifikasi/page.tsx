@@ -409,7 +409,7 @@ function KlasifikasiContent() {
                       : "Seret foto atau klik untuk memilih"}
                   </p>
                   <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#4E7282] mt-1.5">
-                    JPG • PNG • WEBP (Maks. 5 MB)
+                    JPG • PNG • WEBP (Maks. 4 MB)
                   </p>
                   <input
                     ref={fileInputRef}

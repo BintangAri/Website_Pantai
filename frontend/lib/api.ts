@@ -1,7 +1,13 @@
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:8000";
+const rawApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
 
-export const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const API_BASE_URL =
+  rawApiUrl !== undefined && rawApiUrl !== ""
+    ? rawApiUrl.replace(/\/$/, "")
+    : process.env.NODE_ENV === "production"
+      ? "/api"
+      : "http://localhost:8000";
+
+export const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024; // 4 MB (aman di bawah limit 4,5 MB Vercel)
 export const ALLOWED_MIME_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const HEALTH_TIMEOUT_MS = 8_000;
 const PREDICT_TIMEOUT_MS = 30_000;
@@ -134,7 +140,7 @@ export function validateImageFile(file: File): string | null {
   }
   if (file.size > MAX_FILE_SIZE_BYTES) {
     const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-    return `Ukuran gambar (${sizeMb} MB) melebihi batas maksimal 5 MB.`;
+    return `Ukuran gambar (${sizeMb} MB) melebihi batas maksimal 4 MB.`;
   }
   return null;
 }

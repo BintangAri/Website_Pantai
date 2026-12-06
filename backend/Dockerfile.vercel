@@ -1,0 +1,32 @@
+# Container Image khusus Vercel Functions / Vercel Services
+# Memakai Python 3.9 agar kompatibel 100% dengan TensorFlow 2.12.0 SavedModel
+FROM python:3.9-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    TF_CPP_MIN_LOG_LEVEL=2 \
+    PIP_NO_CACHE_DIR=1 \
+    APP_ENV=production \
+    TRUST_PROXY_HEADERS=true \
+    PORT=80
+
+WORKDIR /app
+
+# Dependensi sistem minimal untuk TensorFlow & Pillow
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Instal dependensi Python (tensorflow-cpu agar image jauh lebih ringan)
+COPY requirements.prod.txt ./requirements.prod.txt
+RUN pip install --upgrade pip && pip install -r requirements.prod.txt
+
+# Salin kode FastAPI dan folder model SavedModel
+COPY api.py ./api.py
+COPY modeljadi_1_lr0.0001_drop0.3_tf ./modeljadi_1_lr0.0001_drop0.3_tf
+
+# Aturan Vercel Container Images: wajib listen di port 80 atau $PORT
+EXPOSE 80
+
+# 1 worker agar model TensorFlow hanya dimuat sekali di memori (2 GB Hobby Standard)
+CMD ["sh", "-c", "uvicorn api:app --host 0.0.0.0 --port ${PORT:-80} --workers 1"]
